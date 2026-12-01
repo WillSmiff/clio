@@ -31,7 +31,8 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: clio
-          image: ghcr.io/willsmiff/clio:0.1.0
+          # 0.2.0 or newer: VNC_NO_PASSWORD below needs it.
+          image: ghcr.io/willsmiff/clio:0.2.0
           imagePullPolicy: IfNotPresent
           env:
             # Aurora core inside the cluster, so calls never leave it.
@@ -39,8 +40,10 @@ spec:
               value: http://core.aurora-prod.svc.cluster.local:3000
             - name: AURORA_API_KEY_FILE
               value: /run/secrets/clio/aurora_api_key
-            - name: VNC_PASSWORD_FILE
-              value: /run/secrets/clio/vnc_password
+            # noVNC without its own password: the Keycloak login in
+            # novnc.yaml guards it, and its NetworkPolicy admits only Traefik.
+            - name: VNC_NO_PASSWORD
+              value: "1"
           ports:
             - name: novnc
               containerPort: 6080

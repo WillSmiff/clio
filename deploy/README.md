@@ -40,7 +40,7 @@ cluster access.
 ```sh
 cd deploy/prod
 cp secret.template.yaml secret.yaml       # gitignored
-# fill in aurora_api_key and vnc_password in secret.yaml
+# fill in aurora_api_key (vnc_password is unused while VNC_NO_PASSWORD=1)
 export SEALED_SECRETS_CERT="https://sealed-secrets.gewis.nl/v1/cert.pem"
 kubeseal -n clio-prod -f secret.yaml -o yaml > sealed-secret.yaml
 rm secret.yaml
@@ -96,13 +96,16 @@ point `url` and `path` there.
 
 ## Signing in to Teams, once
 
-Open <https://clio.gewis.nl/vnc.html>, log in with your GEWIS account, enter
-the VNC password, and sign in to Teams, including MFA. The session lives on
-the `teams-session` volume, so it survives pod restarts and new image
-versions.
+Open <https://clio.gewis.nl/vnc.html>, log in with your GEWIS account, click
+**Connect**, and sign in to Teams, including MFA. The session lives on the
+`teams-session` volume, so it survives pod restarts and new image versions.
+`clio.gewis.nl` points at router02, which only answers from inside TU/e.
 
-The Keycloak login only lets in the groups listed under `AssertClaims` in
-`novnc.yaml`; change that list to change who can reach the Teams window.
+The Keycloak login is noVNC's only lock: `deployment.yaml` sets
+`VNC_NO_PASSWORD=1`, so there is no separate VNC password. It only lets in the
+groups listed under `AssertClaims` in `novnc.yaml`; change that list to change
+who can reach the Teams window. The NetworkPolicy in the same file admits only
+Traefik to port 6080, so no other pod in the cluster can skip the login.
 
 ### What `novnc.yaml` needs from GEWIS/infra
 
@@ -126,7 +129,8 @@ Without the route, a cluster admin can still reach noVNC directly:
 kubectl -n clio-prod port-forward deploy/clio 6080:6080
 ```
 
-and open <http://localhost:6080/vnc.html>.
+and open <http://localhost:6080/vnc.html>. This needs no password either, so
+keep port-forward rights to cluster admins.
 
 ## Checking it
 
