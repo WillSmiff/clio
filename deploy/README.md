@@ -9,6 +9,7 @@ deploys them once `GEWIS/k8s-apps` lists this repository; see
 | --- | --- |
 | `deployment.yaml` | One Teams for Linux pod with Clio as its call hook |
 | `pvc.yaml` | The Longhorn volume holding the Teams sign-in session |
+| `novnc.yaml` | noVNC at `clio.gewis.nl`, behind a Keycloak login |
 | `secret.template.yaml` | The secret to fill in and seal; never committed filled in |
 | `sealed-secret.yaml` | The sealed secret; you generate this, see below |
 | `kustomization.yaml` | Bundles the above |
@@ -95,17 +96,37 @@ point `url` and `path` there.
 
 ## Signing in to Teams, once
 
-noVNC has no Service or Ingress: reach it with a port-forward, which needs
-`pods/portforward` in `clio-prod` (cluster admins have it; the app-access
-role does not).
+Open <https://clio.gewis.nl/vnc.html>, log in with your GEWIS account, enter
+the VNC password, and sign in to Teams, including MFA. The session lives on
+the `teams-session` volume, so it survives pod restarts and new image
+versions.
+
+The Keycloak login only lets in the groups listed under `AssertClaims` in
+`novnc.yaml`; change that list to change who can reach the Teams window.
+
+### What `novnc.yaml` needs from GEWIS/infra
+
+The route uses its own Keycloak client, `clio-prod`, which only exists once
+`GEWIS/infra` declares it and the CBC has run `tofu apply`. Add to
+`forward_auth_clients` in `terraform/50_keycloak-config/locals.tf`:
+
+```hcl
+clio-prod = {
+  namespace     = "clio-prod"
+  redirect_uris = ["https://clio.gewis.nl/oidc/callback"]
+}
+```
+
+Until then `oidc-secret` stays empty, and `clio.gewis.nl` answers with an error
+instead of a login page. Teams and Clio themselves are unaffected.
+
+Without the route, a cluster admin can still reach noVNC directly:
 
 ```sh
 kubectl -n clio-prod port-forward deploy/clio 6080:6080
 ```
 
-Open <http://localhost:6080/vnc.html>, enter the VNC password, and sign in
-to Teams, including MFA. The session lives on the `teams-session` volume, so
-it survives pod restarts and new image versions.
+and open <http://localhost:6080/vnc.html>.
 
 ## Checking it
 
