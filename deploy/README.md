@@ -51,11 +51,11 @@ change either value.
 
 ## Registering with Flux
 
-In `GEWIS/k8s-apps`, copy `ABC/aurora/` to `ABC/clio/`, add `clio` to
-`ABC/kustomization.yaml`, and change the copies to:
+Clio is a CBC app. In `GEWIS/k8s-apps`, copy `CBC/gewas/` to `CBC/clio/`, add
+`clio` to `CBC/kustomization.yaml`, and change the copies to:
 
 ```yaml
-# ABC/clio/source.yaml
+# CBC/clio/source.yaml
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: GitRepository
 metadata:
@@ -67,7 +67,7 @@ spec:
   ref:
     branch: main
 ---
-# ABC/clio/prod.yaml
+# CBC/clio/prod.yaml
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
@@ -89,9 +89,9 @@ metadata:
   name: clio-prod
 ```
 
-and set the namespace in `ABC/clio/rbac-prod/ns.yaml` to `clio-prod`. If the
-manifests move to `GEWIS/abc-deployments` instead, point `url` and `path`
-there.
+and set the namespace in `CBC/clio/rbac-prod/ns.yaml` to `clio-prod`. If the
+manifests move to another repository, such as one in the GEWIS organisation,
+point `url` and `path` there.
 
 ## Signing in to Teams, once
 
