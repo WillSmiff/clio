@@ -52,13 +52,13 @@ spec:
             periodSeconds: 60
             timeoutSeconds: 5
           resources:
-            # Teams (Electron) plus the 1 GiB /dev/shm below, which counts
-            # towards the memory limit.
+            # Almost all of this is Teams (Electron). What Chromium actually
+            # writes to /dev/shm below also counts towards the limit.
             requests:
               cpu: 250m
-              memory: 1Gi
+              memory: 768Mi
             limits:
-              memory: 3Gi
+              memory: 2Gi
           volumeMounts:
             - name: teams-session
               mountPath: /home/clio/.config/teams-for-linux
