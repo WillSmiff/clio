@@ -6,3 +6,4 @@ test_teams_nixos_monitor.py
 test_aurora_client.py
 docker/.env
 docker/secrets/
+deploy/**/secret.yaml
