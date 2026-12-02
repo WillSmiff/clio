@@ -96,8 +96,9 @@ point `url` and `path` there.
 
 ## Signing in to Teams, once
 
-Open <https://clio.gewis.nl/vnc.html>, log in with your GEWIS account, click
-**Connect**, and sign in to Teams, including MFA. The session lives on the
+Open <https://clio.gewis.nl>, log in with your GEWIS account, and sign in to
+Teams in the window that opens, including MFA. The bare address redirects to
+the noVNC viewer, which connects by itself. The session lives on the
 `teams-session` volume, so it survives pod restarts and new image versions.
 `clio.gewis.nl` points at router02, which only answers from inside TU/e.
 
