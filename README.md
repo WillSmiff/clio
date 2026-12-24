@@ -257,3 +257,8 @@ Microsoft setup references:
 
 - [Register a Teams calls and meetings bot](https://learn.microsoft.com/en-us/microsoftteams/platform/bots/calls-and-meetings/registering-calling-bot)
 - [Configure incoming call notifications](https://learn.microsoft.com/en-us/microsoftteams/platform/bots/calls-and-meetings/call-notifications)
+
+## Deployment
+
+Kubernetes manifests and cluster runbooks live in
+[GEWIS/cbc-deployments/clio](https://github.com/GEWIS/cbc-deployments/tree/main/clio).

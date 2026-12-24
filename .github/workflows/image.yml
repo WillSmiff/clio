@@ -1,7 +1,7 @@
 # Builds docker/Dockerfile and publishes it to the GitHub Container Registry as
 # ghcr.io/<owner>/<repo>. The cluster deploys a version tag, so a push to main
 # only publishes `main` and `sha-<commit>`; tagging `v1.2.3` publishes `1.2.3`
-# and `1.2`, which is what deploy/prod/deployment.yaml pins.
+# and `1.2`, which is what GEWIS/cbc-deployments/clio/deployment.yaml pins.
 name: Publish image
 
 on:
